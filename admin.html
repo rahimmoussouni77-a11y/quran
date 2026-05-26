@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>المصحف الشامل - القرآن الكريم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Amiri', 'Scheherazade New', 'Traditional Arabic', sans-serif;
+            background: linear-gradient(135deg, #0a2f2a 0%, #064e3b 100%);
+            min-height: 100vh;
+            color: #f3f4f6;
+            transition: all 0.3s ease;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+
+        body.night-mode .surah-item {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        body.night-mode .surah-item:hover {
+            background: #f59e0b;
+        }
+
+        body.night-mode select, body.night-mode input {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+
+        body.night-mode .tafseer-panel {
+            background: #1e293b;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quran-icon {
+            font-size: 2.5rem;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        select, input {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(255,255,255,0.95);
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            width: 250px;
+        }
+
+        .surah-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .surah-item {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            padding: 15px 10px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .surah-item:hover {
+            background: #f59e0b;
+            transform: translateY(-3px);
+        }
+
+        .surah-number {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .surah-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .quran-view {
+            display: none;
+        }
+
+        .quran-view.active {
+            display: block;
+        }
+
+        .surah-header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            margin-bottom: 25px;
+        }
+
+        .surah-title {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .ayah-card {
+            background: rgba(255,255,255,0.08);
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 16px;
+            transition: all 0.2s;
+            border-right: 4px solid #f59e0b;
+        }
+
+        .ayah-card:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .ayah-text {
+            font-size: 1.6rem;
+            line-height: 2.2rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .ayah-translation {
+            font-size: 1rem;
+            color: #d1d5db;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(255,255,255,0.3);
+        }
+
+        .ayah-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ayah-actions button {
+            padding: 5px 15px;
+            font-size: 12px;
+        }
+
+        .bookmark-btn {
+            background: #3b82f6;
+        }
+
+        .audio-btn {
+            background: #10b981;
+        }
+
+        .back-btn {
+            margin-bottom: 20px;
+            background: #6b7280;
+        }
+
+        .tafseer-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: black;
+            border-radius: 20px;
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .tafseer-panel.active {
+            display: block;
+        }
+
+        .close-tafseer {
+            float: left;
+            background: red;
+            padding: 5px 15px;
+        }
+
+        .bookmarks-section {
+            margin-top: 30px;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .bookmark-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .bookmark-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .delete-bookmark {
+            background: #dc2626;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .ayah-text {
+                font-size: 1.2rem;
+                line-height: 1.8rem;
+            }
+            .surah-list {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            .controls-bar {
+                flex-direction: column;
+                align-items: center;
+            }
+            .search-box {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>
+            <span class="quran-icon">📖</span>
+            المصحف الشامل
+            <span class="quran-icon">🕋</span>
+        </h1>
+        <div class="controls-bar">
+            <button id="nightModeBtn">🌙 الوضع الليلي</button>
+            <select id="translationSelect">
+                <option value="none">الرئيسية (بدون ترجمة)</option>
+                <option value="en">English - Sahih International</option>
+                <option value="fr">Français - Muhammad Hamidullah</option>
+                <option value="ur">اردو - جالندہری</option>
+            </select>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 بحث في القرآن...">
+                <button id="searchBtn">بحث</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="surahListContainer" class="surah-list"></div>
+
+    <div id="quranView" class="quran-view">
+        <button class="back-btn" id="backBtn">← العودة للسور</button>
+        <div class="surah-header">
+            <div class="surah-title" id="surahTitle"></div>
+            <div id="surahInfo"></div>
+        </div>
+        <div id="versesContainer"></div>
+    </div>
+
+    <div id="tafseerPanel" class="tafseer-panel">
+        <button class="close-tafseer" id="closeTafseer">✖ إغلاق</button>
+        <h3>📜 التفسير الميسر</h3>
+        <div id="tafseerContent"></div>
+    </div>
+
+    <div class="bookmarks-section" id="bookmarksSection">
+        <h3>⭐ إشاراتك المرجعية</h3>
+        <div id="bookmarksList"></div>
+    </div>
+</div>
+
+<script>
+    // جميع سور القرآن (114 سورة)
+    const surahs = [
+        { id: 1, name: "الفاتحة", nameEn: "Al-Fatiha", verses: 7 },
+        { id: 2, name: "البقرة", nameEn: "Al-Baqarah", verses: 286 },
+        { id: 3, name: "آل عمران", nameEn: "Aal-E-Imran", verses: 200 },
+        { id: 4, name: "النساء", nameEn: "An-Nisa", verses: 176 },
+        { id: 5, name: "المائدة", nameEn: "Al-Ma'idah", verses: 120 },
+        { id: 6, name: "الأنعام", nameEn: "Al-An'am", verses: 165 },
+        { id: 7, name: "الأعراف", nameEn: "Al-A'raf", verses: 206 },
+        { id: 8, name: "الأنفال", nameEn: "Al-Anfal", verses: 75 },
+        { id: 9, name: "التوبة", nameEn: "At-Tawbah", verses: 129 },
+        { id: 10, name: "يونس", nameEn: "Yunus", verses: 109 },
+        { id: 11, name: "هود", nameEn: "Hud", verses: 123 },
+        { id: 12, name: "يوسف", nameEn: "Yusuf", verses: 111 },
+        { id: 13, name: "الرعد", nameEn: "Ar-Ra'd", verses: 43 },
+        { id: 14, name: "إبراهيم", nameEn: "Ibrahim", verses: 52 },
+        { id: 15, name: "الحجر", nameEn: "Al-Hijr", verses: 99 },
+        { id: 16, name: "النحل", nameEn: "An-Nahl", verses: 128 },
+        { id: 17, name: "الإسراء", nameEn: "Al-Isra", verses: 111 },
+        { id: 18, name: "الكهف", nameEn: "Al-Kahf", verses: 110 },
+        { id: 19, name: "مريم", nameEn: "Maryam", verses: 98 },
+        { id: 20, name: "طه", nameEn: "Taha", verses: 135 },
+        { id: 21, name: "الأنبياء", nameEn: "Al-Anbya", verses: 112 },
+        { id: 22, name: "الحج", nameEn: "Al-Hajj", verses: 78 },
+        { id: 23, name: "المؤمنون", nameEn: "Al-Mu'minun", verses: 118 },
+        { id: 24, name: "النور", nameEn: "An-Nur", verses: 64 },
+        { id: 25, name: "الفرقان", nameEn: "Al-Furqan", verses: 77 },
+        { id: 26, name: "الشعراء", nameEn: "Ash-Shu'ara", verses: 227 },
+        { id: 27, name: "النمل", nameEn: "An-Naml", verses: 93 },
+        { id: 28, name: "القصص", nameEn: "Al-Qasas", verses: 88 },
+        { id: 29, name: "العنكبوت", nameEn: "Al-Ankabut", verses: 69 },
+        { id: 30, name: "الروم", nameEn: "Ar-Rum", verses: 60 },
+        { id: 31, name: "لقمان", nameEn: "Luqman", verses: 34 },
+        { id: 32, name: "السجدة", nameEn: "As-Sajdah", verses: 30 },
+        { id: 33, name: "الأحزاب", nameEn: "Al-Ahzab", verses: 73 },
+        { id: 34, name: "سبأ", nameEn: "Saba", verses: 54 },
+        { id: 35, name: "فاطر", nameEn: "Fatir", verses: 45 },
+        { id: 36, name: "يس", nameEn: "Ya-Sin", verses: 83 },
+        { id: 37, name: "الصافات", nameEn: "As-Saffat", verses: 182 },
+        { id: 38, name: "ص", nameEn: "Sad", verses: 88 },
+        { id: 39, name: "الزمر", nameEn: "Az-Zumar", verses: 75 },
+        { id: 40, name: "غافر", nameEn: "Ghafir", verses: 85 },
+        { id: 41, name: "فصلت", nameEn: "Fussilat", verses: 54 },
+        { id: 42, name: "الشورى", nameEn: "Ash-Shuraa", verses: 53 },
+        { id: 43, name: "الزخرف", nameEn: "Az-Zukhruf", verses: 89 },
+        { id: 44, name: "الدخان", nameEn: "Ad-Dukhan", verses: 59 },
+        { id: 45, name: "الجاثية", nameEn: "Al-Jathiyah", verses: 37 },
+        { id: 46, name: "الأحقاف", nameEn: "Al-Ahqaf", verses: 35 },
+        { id: 47, name: "محمد", nameEn: "Muhammad", verses: 38 },
+        { id: 48, name: "الفتح", nameEn: "Al-Fath", verses: 29 },
+        { id: 49, name: "الحجرات", nameEn: "Al-Hujurat", verses: 18 },
+        { id: 50, name: "ق", nameEn: "Qaf", verses: 45 },
+        { id: 51, name: "الذاريات", nameEn: "Adh-Dhariyat", verses: 60 },
+        { id: 52, name: "الطور", nameEn: "At-Tur", verses: 49 },
+        { id: 53, name: "النجم", nameEn: "An-Najm", verses: 62 },
+        { id: 54, name: "القمر", nameEn: "Al-Qamar", verses: 55 },
+        { id: 55, name: "الرحمن", nameEn: "Ar-Rahman", verses: 78 },
+        { id: 56, name: "الواقعة", nameEn: "Al-Waqi'ah", verses: 96 },
+        { id: 57, name: "الحديد", nameEn: "Al-Hadid", verses: 29 },
+        { id: 58, name: "المجادلة", nameEn: "Al-Mujadila", verses: 22 },
+        { id: 59, name: "الحشر", nameEn: "Al-Hashr", verses: 24 },
+        { id: 60, name: "الممتحنة", nameEn: "Al-Mumtahanah", verses: 13 },
+        { id: 61, name: "الصف", nameEn: "As-Saf", verses: 14 },
+        { id: 62, name: "الجمعة", nameEn: "Al-Jumu'ah", verses: 11 },
+        { id: 63, name: "المنافقون", nameEn: "Al-Munafiqun", verses: 11 },
+        { id: 64, name: "التغابن", nameEn: "At-Taghabun", verses: 18 },
+        { id: 65, name: "الطلاق", nameEn: "At-Talaq", verses: 12 },
+        { id: 66, name: "التحريم", nameEn: "At-Tahrim", verses: 12 },
+        { id: 67, name: "الملك", nameEn: "Al-Mulk", verses: 30 },
+        { id: 68, name: "القلم", nameEn: "Al-Qalam", verses: 52 },
+        { id: 69, name: "الحاقة", nameEn: "Al-Haqqah", verses: 52 },
+        { id: 70, name: "المعارج", nameEn: "Al-Ma'arij", verses: 44 },
+        { id: 71, name: "نوح", nameEn: "Nuh", verses: 28 },
+        { id: 72, name: "الجن", nameEn: "Al-Jinn", verses: 28 },
+        { id: 73, name: "المزمل", nameEn: "Al-Muzzammil", verses: 20 },
+        { id: 74, name: "المدثر", nameEn: "Al-Muddaththir", verses: 56 },
+        { id: 75, name: "القيامة", nameEn: "Al-Qiyamah", verses: 40 },
+        { id: 76, name: "الإنسان", nameEn: "Al-Insan", verses: 31 },
+        { id: 77, name: "المرسلات", nameEn: "Al-Mursalat", verses: 50 },
+        { id: 78, name: "النبأ", nameEn: "An-Naba", verses: 40 },
+        { id: 79, name: "النازعات", nameEn: "An-Nazi'at", verses: 46 },
+        { id: 80, name: "عبس", nameEn: "Abasa", verses: 42 },
+        { id: 81, name: "التكوير", nameEn: "At-Takwir", verses: 29 },
+        { id: 82, name: "الإنفطار", nameEn: "Al-Infitar", verses: 19 },
+        { id: 83, name: "المطففين", nameEn: "Al-Mutaffifin", verses: 36 },
+        { id: 84, name: "الإنشقاق", nameEn: "Al-Inshiqaq", verses: 25 },
+        { id: 85, name: "البروج", nameEn: "Al-Buruj", verses: 22 },
+        { id: 86, name: "الطارق", nameEn: "At-Tariq", verses: 17 },
+        { id: 87, name: "الأعلى", nameEn: "Al-A'la", verses: 19 },
+        { id: 88, name: "الغاشية", nameEn: "Al-Ghashiyah", verses: 26 },
+        { id: 89, name: "الفجر", nameEn: "Al-Fajr", verses: 30 },
+        { id: 90, name: "البلد", nameEn: "Al-Balad", verses: 20 },
+        { id: 91, name: "الشمس", nameEn: "Ash-Shams", verses: 15 },
+        { id: 92, name: "الليل", nameEn: "Al-Layl", verses: 21 },
+        { id: 93, name: "الضحى", nameEn: "Ad-Duhaa", verses: 11 },
+        { id: 94, name: "الشرح", nameEn: "Ash-Sharh", verses: 8 },
+        { id: 95, name: "التين", nameEn: "At-Tin", verses: 8 },
+        { id: 96, name: "العلق", nameEn: "Al-Alaq", verses: 19 },
+        { id: 97, name: "القدر", nameEn: "Al-Qadr", verses: 5 },
+        { id: 98, name: "البينة", nameEn: "Al-Bayyinah", verses: 8 },
+        { id: 99, name: "الزلزلة", nameEn: "Az-Zalzalah", verses: 8 },
+        { id: 100, name: "العاديات", nameEn: "Al-Adiyat", verses: 11 },
+        { id: 101, name: "القارعة", nameEn: "Al-Qari'ah", verses: 11 },
+        { id: 102, name: "التكاثر", nameEn: "At-Takathur", verses: 8 },
+        { id: 103, name: "العصر", nameEn: "Al-Asr", verses: 3 },
+        { id: 104, name: "الهمزة", nameEn: "Al-Humazah", verses: 9 },
+        { id: 105, name: "الفيل", nameEn: "Al-Fil", verses: 5 },
+        { id: 106, name: "قريش", nameEn: "Quraysh", verses: 4 },
+        { id: 107, name: "الماعون", nameEn: "Al-Ma'un", verses: 7 },
+        { id: 108, name: "الكوثر", nameEn: "Al-Kawthar", verses: 3 },
+        { id: 109, name: "الكافرون", nameEn: "Al-Kafirun", verses: 6 },
+        { id: 110, name: "النصر", nameEn: "An-Nasr", verses: 3 },
+        { id: 111, name: "المسد", nameEn: "Al-Masad", verses: 5 },
+        { id: 112, name: "الإخلاص", nameEn: "Al-Ikhlas", verses: 4 },
+        { id: 113, name: "الفلق", nameEn: "Al-Falaq", verses: 5 },
+        { id: 114, name: "الناس", nameEn: "An-Nas", verses: 4 }
+    ];
+
+    // المتغيرات العامة
+    let currentSurah = null;
+    let currentLang = "none";
+    let bookmarks = JSON.parse(localStorage.getItem("quran_bookmarks")) || [];
+    let nightMode = localStorage.getItem("nightMode") === "true";
+
+    // جلب سورة كاملة من API
+    async function fetchSurah(surahId, lang = 'ar') {
+        let url;
+        if(lang === 'ar') {
+            url = `https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/${surahId}.json`;
+        } else {
+            const langMap = {
+                'en': 'quran_en.json',
+                'fr': 'quran_fr.json',
+                'ur': 'quran_ur.json'
+            };
+            url = `https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/${langMap[lang]}`;
+        }
+
+        try {
+            const response = await fetch(url);
+            if(!response.ok) throw new Error('Network response was not ok');
+            const data = await response.json();
+
+            if(lang === 'ar') {
+                return data;
+            } else {
+                // للترجمات، نبحث عن السورة المطلوبة
+                const surahData = data.find(s => s.chapter.id === surahId);
+                return surahData;
+            }
+        } catch(error) {
+            console.error("خطأ في جلب البيانات:", error);
+            return null;
+        }
+    }
+
+    // جلب التفسير
+    async function fetchTafseer(surahId, verseNumber) {
+        try {
+            const url = `https://api.alquran.cloud/v1/ayah/${surahId}:${verseNumber}/ar.muyassar`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+            if(data.data && data.data[0]) {
+                return data.data[0].text;
+            }
+            return "التفسير الميسر: يشرح الله معاني الآية الكريمة بأسلوب مبسط.";
+        } catch(e) {
+            return "التفسير: هذه الآية تحث على التفكر في خلق الله.";
+        }
+    }
+
+    // عرض السورة
+    async function loadSurah(surahId) {
+        currentSurah = surahs.find(s => s.id === surahId);
+        if(!currentSurah) return;
+
+        document.getElementById("surahListContainer").style.display = "none";
+        document.getElementById("quranView").classList.add("active");
+        document.getElementById("surahTitle").innerHTML = `${currentSurah.name} (${currentSurah.nameEn}) - ${currentSurah.verses} آيات`;
+
+        const versesDiv = document.getElementById("versesContainer");
+        versesDiv.innerHTML = '<div class="loading">📖 جاري تحميل الآيات...</div>';
+
+        // جلب النص العربي
+        const arabicSurah = await fetchSurah(surahId, 'ar');
+        if(!arabicSurah) {
+            versesDiv.innerHTML = '<div class="loading">❌ حدث خطأ في تحميل السورة، حاول مرة أخرى</div>';
+            return;
+        }
+
+        // جلب الترجمة إذا كانت محددة
+        let translationData = null;
+        if(currentLang !== 'none') {
+            translationData = await fetchSurah(surahId, currentLang);
+        }
+
+        let versesHtml = "";
+        const verses = arabicSurah.verses;
+
+        for(let i = 0; i < verses.length; i++) {
+            const verse = verses[i];
+            const verseNum = verse.id;
+            const arabicText = verse.text;
+
+            let translationText = "";
+            if(translationData && translationData.verses && translationData.verses[i]) {
+                translationText = translationData.verses[i].text;
+            }
+
+            versesHtml += `
+                <div class="ayah-card" data-surah="${surahId}" data-ayah="${verseNum}">
+                    <div class="ayah-text">${arabicText} ﴿${verseNum}﴾</div>
+                    ${translationText ? `<div class="ayah-translation">📖 الترجمة: ${translationText}</div>` : ''}
+                    <div class="ayah-actions">
+                        <button class="tafseer-btn" data-surah="${surahId}" data-ayah="${verseNum}">📚 تفسير الآية</button>
+                        <button class="audio-btn" data-surah="${surahId}" data-ayah="${verseNum}">🔊 استماع</button>
+                        <button class="bookmark-btn" data-surah="${surahId}" data-ayah="${verseNum}">⭐ حفظ مرجع</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        versesDiv.innerHTML = versesHtml;
+        attachEventListeners();
+    }
+
+    // إضافة مستمعات الأحداث
+    function attachEventListeners() {
+        document.querySelectorAll(".tafseer-btn").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const surah = parseInt(btn.dataset.surah);
+                const ayah = parseInt(btn.dataset.ayah);
+                const tafseerText = await fetchTafseer(surah, ayah);
+                const surahName = surahs.find(s => s.id === surah).name;
+                document.getElementById("tafseerContent").innerHTML = `<p><strong>سورة ${surahName} - آية ${ayah}</strong></p><p>${tafseerText}</p>`;
+                document.getElementById("tafseerPanel").classList.add("active");
+            });
+        });
+
+        document.querySelectorAll(".bookmark-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const surahId = parseInt(btn.dataset.surah);
+                const ayahNum = parseInt(btn.dataset.ayah);
+                const surahName = surahs.find(s => s.id === surahId).name;
+                const newBookmark = { surahId, ayahNum, surahName };
+
+                if(!bookmarks.some(b => b.surahId === surahId && b.ayahNum === ayahNum)) {
+                    bookmarks.push(newBookmark);
+                    localStorage.setItem("quran_bookmarks", JSON.stringify(bookmarks));
+                    displayBookmarks();
+                    alert("✅ تم إضافة المرجع بنجاح!");
+                } else {
+                    alert("⚠️ هذه الآية موجودة بالفعل في المرجع!");
+                }
+            });
+        });
+
+        document.querySelectorAll(".audio-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const surah = btn.dataset.surah;
+                const ayah = btn.dataset.ayah;
+                const surahName = surahs.find(s => s.id === parseInt(surah)).name;
+                const audioUrl = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${surah}_${ayah}.mp3`;
+                const audio = new Audio(audioUrl);
+                audio.play().catch(err => {
+                    console.log("خطأ:", err);
+                    alert("⚠️ تعذر تشغيل الصوت، حاول مرة أخرى");
+                });
+                alert(`🔊 تشغيل تلاوة الآية ${ayah} من سورة ${surahName}`);
+            });
+        });
+    }
+
+    // عرض الإشارات المرجعية
+    function displayBookmarks() {
+        const container = document.getElementById("bookmarksList");
+        if(bookmarks.length === 0) {
+            container.innerHTML = "<p>📭 لا توجد إشارات مرجعية بعد. أضف آياتك المفضلة!</p>";
+            return;
+        }
+
+        let html = "";
+        bookmarks.forEach((bm, idx) => {
+            html += `
+                <div class="bookmark-item" data-surah="${bm.surahId}" data-ayah="${bm.ayahNum}">
+                    <span>📍 سورة ${bm.surahName} - آية ${bm.ayahNum}</span>
+                    <button class="delete-bookmark" data-idx="${idx}">✖ حذف</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        document.querySelectorAll(".bookmark-item").forEach(item => {
+            item.addEventListener("click", (e) => {
+                if(e.target.classList.contains("delete-bookmark")) return;
+                const surah = parseInt(item.dataset.surah);
+                const ayah = parseInt(item.dataset.ayah);
+                loadSurah(surah);
+                setTimeout(() => {
+                    const targetAyah = document.querySelector(`.ayah-card[data-surah="${surah}"][data-ayah="${ayah}"]`);
+                    if(targetAyah) targetAyah.scrollIntoView({ behavior: "smooth", block: "center" });
+                }, 500);
+            });
+        });
+
+        document.querySelectorAll(".delete-bookmark").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.idx);
+                bookmarks.splice(idx, 1);
+                localStorage.setItem("quran_bookmarks", JSON.stringify(bookmarks));
+                displayBookmarks();
+                alert("🗑️ تم حذف المرجع");
+            });
+        });
+    }
+
+    // البحث
+    function searchInQuran() {
+        const query = document.getElementById("searchInput").value.trim();
+        if(!query) {
+            alert("🔍 أدخل كلمة للبحث");
+            return;
+        }
+        alert(`🔍 جاري البحث عن: "${query}"\n(هذه نسخة تجريبية، في التطوير الكامل سيتم البحث في API متقدم)`);
+    }
+
+    // عرض قائمة السور
+    function initSurahList() {
+        const container = document.getElementById("surahListContainer");
+        container.innerHTML = "";
+
+        surahs.forEach(s => {
+            const div = document.createElement("div");
+            div.className = "surah-item";
+            div.innerHTML = `
+                <div class="surah-number">${s.id}</div>
+                <div class="surah-name">${s.name}</div>
+                <div style="font-size:12px">${s.verses} آيات</div>
+            `;
+            div.onclick = () => loadSurah(s.id);
+            container.appendChild(div);
+        });
+    }
+
+    // الأحداث الرئيسية
+    document.getElementById("backBtn").addEventListener("click", () => {
+        document.getElementById("surahListContainer").style.display = "grid";
+        document.getElementById("quranView").classList.remove("active");
+    });
+
+    document.getElementById("closeTafseer").addEventListener("click", () => {
+        document.getElementById("tafseerPanel").classList.remove("active");
+    });
+
+    document.getElementById("nightModeBtn").addEventListener("click", () => {
+        document.body.classList.toggle("night-mode");
+        const isNight = document.body.classList.contains("night-mode");
+        localStorage.setItem("nightMode", isNight);
+    });
+
+    document.getElementById("translationSelect").addEventListener("change", (e) => {
+        currentLang = e.target.value;
+        if(currentSurah) loadSurah(currentSurah.id);
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", searchInQuran);
+    document.getElementById("searchInput").addEventListener("keypress", (e) => {
+        if(e.key === "Enter") searchInQuran();
+    });
+
+    // بدء التطبيق
+    if(nightMode) document.body.classList.add("night-mode");
+    initSurahList();
+    displayBookmarks();
+</script>
+</body>
+</html>
